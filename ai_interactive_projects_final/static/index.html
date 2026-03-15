@@ -1,0 +1,953 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>مشاريع الذكاء الاصطناعي التفاعلية</title>
+<style>
+  :root {
+    --bg: #0a0e27;
+    --card: #0f1535;
+    --accent1: #8b5cf6;
+    --accent2: #06b6d4;
+    --accent3: #f59e0b;
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+    --border: #1e293b;
+    --user-bubble: #1e1b4b;
+    --ai-bubble: #0f2027;
+    --radius: 16px;
+    --shadow: 0 10px 30px rgba(0,0,0,0.3);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: linear-gradient(135deg, var(--bg) 0%, #0d1a3a 100%);
+    color: var(--text);
+    font-family: 'Segoe UI', Tahoma, sans-serif;
+    min-height: 100vh;
+  }
+
+  /* ── NAV ── */
+  nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 20px 32px;
+    background: rgba(10,14,39,.95);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .nav-logo {
+    font-size: 1.4rem;
+    font-weight: 700;
+    background: linear-gradient(90deg, var(--accent1), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .nav-tabs {
+    display: flex;
+    gap: 8px;
+  }
+
+  .tab-btn {
+    padding: 10px 20px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--muted);
+    border-radius: 50px;
+    cursor: pointer;
+    font-size: 0.9rem;
+    transition: all .3s;
+    font-family: inherit;
+  }
+
+  .tab-btn:hover { border-color: var(--accent1); color: var(--text); }
+  .tab-btn.active {
+    background: var(--accent1);
+    border-color: var(--accent1);
+    color: #fff;
+  }
+
+  /* ── PAGES ── */
+  .page { display: none; padding: 40px 32px; max-width: 900px; margin: 0 auto; }
+  .page.active { display: block; }
+
+  /* ── HERO ── */
+  .hero {
+    text-align: center;
+    padding: 80px 32px;
+    max-width: 800px;
+    margin: 0 auto;
+  }
+
+  .hero h1 {
+    font-size: 3rem;
+    font-weight: 800;
+    background: linear-gradient(90deg, var(--accent1), var(--accent2), var(--accent3));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 20px;
+    line-height: 1.2;
+  }
+
+  .hero p {
+    color: var(--muted);
+    font-size: 1.1rem;
+    margin-bottom: 40px;
+    line-height: 1.8;
+  }
+
+  .cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 24px;
+    margin-top: 40px;
+  }
+
+  .feature-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 32px 24px;
+    cursor: pointer;
+    transition: all .3s;
+    text-align: center;
+  }
+
+  .feature-card:hover {
+    transform: translateY(-4px);
+    border-color: var(--accent1);
+    box-shadow: var(--shadow);
+  }
+
+  .feature-card .icon { font-size: 3rem; margin-bottom: 16px; }
+  .feature-card h3 { font-size: 1.2rem; margin-bottom: 8px; }
+  .feature-card p { color: var(--muted); font-size: 0.9rem; line-height: 1.6; }
+
+  /* ── CHAT ── */
+  .chat-container {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    box-shadow: var(--shadow);
+  }
+
+  .chat-header {
+    padding: 20px 24px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .chat-header .icon { font-size: 1.5rem; }
+  .chat-header h2 { font-size: 1.1rem; }
+  .chat-header p { color: var(--muted); font-size: 0.85rem; }
+
+  .messages {
+    height: 450px;
+    overflow-y: auto;
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .messages::-webkit-scrollbar { width: 4px; }
+  .messages::-webkit-scrollbar-track { background: transparent; }
+  .messages::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+  .msg {
+    max-width: 80%;
+    padding: 14px 18px;
+    border-radius: 16px;
+    line-height: 1.7;
+    font-size: 0.95rem;
+    white-space: pre-wrap;
+  }
+
+  .msg.user {
+    background: var(--user-bubble);
+    border: 1px solid var(--accent1);
+    align-self: flex-end;
+    border-bottom-right-radius: 4px;
+  }
+
+  .msg.ai {
+    background: var(--ai-bubble);
+    border: 1px solid var(--border);
+    align-self: flex-start;
+    border-bottom-left-radius: 4px;
+  }
+
+  .msg.ai .msg-content { margin-bottom: 8px; }
+
+  .audio-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 14px;
+    background: rgba(139,92,246,0.15);
+    border: 1px solid var(--accent1);
+    color: var(--accent1);
+    border-radius: 50px;
+    cursor: pointer;
+    font-size: 0.8rem;
+    font-family: inherit;
+    transition: all .3s;
+    margin-top: 6px;
+  }
+
+  .audio-btn:hover {
+    background: rgba(139,92,246,0.3);
+  }
+
+  .audio-btn.loading {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+
+  .audio-btn.playing {
+    background: rgba(139,92,246,0.4);
+    animation: pulse 1.5s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.6; }
+  }
+
+  .chat-input {
+    padding: 20px 24px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    gap: 12px;
+  }
+
+  .chat-input input, .chat-input textarea {
+    flex: 1;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 12px 16px;
+    border-radius: 12px;
+    font-size: 0.95rem;
+    font-family: inherit;
+    outline: none;
+    transition: border-color .3s;
+    resize: none;
+  }
+
+  .chat-input input:focus, .chat-input textarea:focus {
+    border-color: var(--accent1);
+  }
+
+  .send-btn {
+    padding: 12px 24px;
+    background: var(--accent1);
+    color: #fff;
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+    font-size: 0.95rem;
+    font-family: inherit;
+    transition: all .3s;
+    white-space: nowrap;
+  }
+
+  .send-btn:hover { background: #7c3aed; transform: translateY(-1px); }
+  .send-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+  /* ── STORY ── */
+  .story-setup {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 32px;
+    margin-bottom: 24px;
+  }
+
+  .story-setup h3 {
+    margin-bottom: 16px;
+    font-size: 1.1rem;
+  }
+
+  .story-setup textarea {
+    width: 100%;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 14px 16px;
+    border-radius: 12px;
+    font-size: 0.95rem;
+    font-family: inherit;
+    resize: vertical;
+    min-height: 80px;
+    outline: none;
+    transition: border-color .3s;
+    margin-bottom: 12px;
+  }
+
+  .story-setup textarea:focus { border-color: var(--accent1); }
+
+  .story-btns {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .btn-secondary {
+    padding: 10px 20px;
+    background: transparent;
+    border: 1px solid var(--accent2);
+    color: var(--accent2);
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 0.9rem;
+    font-family: inherit;
+    transition: all .3s;
+  }
+
+  .btn-secondary:hover { background: rgba(6,182,212,0.1); }
+
+  .scenario-box {
+    background: rgba(139,92,246,0.08);
+    border: 1px solid rgba(139,92,246,0.3);
+    border-radius: 12px;
+    padding: 16px;
+    margin: 12px 0;
+    font-size: 0.9rem;
+    line-height: 1.7;
+    color: var(--muted);
+    white-space: pre-wrap;
+    display: none;
+  }
+
+  .choices-container {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 16px;
+  }
+
+  .choice-btn {
+    padding: 14px 20px;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: 12px;
+    cursor: pointer;
+    font-size: 0.9rem;
+    font-family: inherit;
+    text-align: right;
+    transition: all .3s;
+    line-height: 1.5;
+  }
+
+  .choice-btn:hover {
+    border-color: var(--accent1);
+    background: rgba(139,92,246,0.1);
+    transform: translateX(-4px);
+  }
+
+  /* ── TIME MACHINE ── */
+  .time-input-area {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 32px;
+    margin-bottom: 24px;
+    text-align: center;
+  }
+
+  .time-input-area h3 { margin-bottom: 8px; font-size: 1.2rem; }
+  .time-input-area p { color: var(--muted); margin-bottom: 20px; }
+
+  .time-input-area input {
+    width: 100%;
+    max-width: 400px;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 14px 20px;
+    border-radius: 12px;
+    font-size: 1rem;
+    font-family: inherit;
+    outline: none;
+    text-align: center;
+    margin-bottom: 16px;
+    transition: border-color .3s;
+    display: block;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .time-input-area input:focus { border-color: var(--accent2); }
+
+  /* ── TYPING ── */
+  .typing-indicator {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 14px 18px;
+    background: var(--ai-bubble);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    border-bottom-left-radius: 4px;
+    align-self: flex-start;
+    max-width: 80px;
+  }
+
+  .typing-dot {
+    width: 8px;
+    height: 8px;
+    background: var(--muted);
+    border-radius: 50%;
+    animation: bounce 1.4s infinite;
+  }
+
+  .typing-dot:nth-child(2) { animation-delay: .2s; }
+  .typing-dot:nth-child(3) { animation-delay: .4s; }
+
+  @keyframes bounce {
+    0%, 60%, 100% { transform: translateY(0); }
+    30% { transform: translateY(-8px); }
+  }
+
+  /* ── RESET BTN ── */
+  .reset-btn {
+    padding: 8px 16px;
+    background: transparent;
+    border: 1px solid #ef4444;
+    color: #ef4444;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 0.8rem;
+    font-family: inherit;
+    transition: all .3s;
+    margin-right: auto;
+  }
+
+  .reset-btn:hover { background: rgba(239,68,68,0.1); }
+
+  /* ── SCROLLBAR ── */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">🤖 مشاريع AI</div>
+  <div class="nav-tabs">
+    <button class="tab-btn active" onclick="showPage('home')">🏠 الرئيسية</button>
+    <button class="tab-btn" onclick="showPage('debate')">⚔️ نقاش AI</button>
+    <button class="tab-btn" onclick="showPage('time')">⏰ آلة الزمن</button>
+    <button class="tab-btn" onclick="showPage('story')">📖 صانع القصص</button>
+  </div>
+</nav>
+
+<!-- HOME PAGE -->
+<div id="page-home" class="page active">
+  <div class="hero">
+    <h1>مشاريع الذكاء الاصطناعي التفاعلية</h1>
+    <p>استكشف عالم الذكاء الاصطناعي من خلال تجارب تفاعلية فريدة ومثيرة. ناقش، سافر عبر الزمن، واصنع قصصاً لا تُنسى.</p>
+    <div class="cards-grid">
+      <div class="feature-card" onclick="showPage('debate')">
+        <div class="icon">⚔️</div>
+        <h3>تحدي إقناع AI</h3>
+        <p>ناقش أفكارك مع ذكاء اصطناعي فيلسوف يتحداك بحجج قوية ومنطقية</p>
+      </div>
+      <div class="feature-card" onclick="showPage('time')">
+        <div class="icon">⏰</div>
+        <h3>آلة السفر عبر الزمن</h3>
+        <p>سافر إلى أي حقبة تاريخية وعش مغامرات تفاعلية مثيرة</p>
+      </div>
+      <div class="feature-card" onclick="showPage('story')">
+        <div class="icon">📖</div>
+        <h3>صانع القصص التفاعلية</h3>
+        <p>ابدأ قصة وشكّل مسارها بخياراتك - كل قرار يغير المصير</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- DEBATE PAGE -->
+<div id="page-debate" class="page">
+  <div class="chat-container">
+    <div class="chat-header">
+      <div class="icon">⚔️</div>
+      <div>
+        <h2>تحدي إقناع الذكاء الاصطناعي</h2>
+        <p>اطرح فكرتك وحاول إقناع AI الفيلسوف</p>
+      </div>
+      <button class="reset-btn" onclick="resetDebate()">🔄 إعادة</button>
+    </div>
+    <div class="messages" id="debate-messages">
+      <div class="msg ai">
+        <div class="msg-content">مرحباً! أنا محاور فلسفي جريء. اطرح فكرتك وسأعارضها بكل قوة! 💭</div>
+      </div>
+    </div>
+    <div class="chat-input">
+      <input type="text" id="debate-input" placeholder="اكتب فكرتك هنا..." onkeypress="if(event.key==='Enter') sendDebate()" />
+      <button class="send-btn" onclick="sendDebate()" id="debate-btn">إرسال ⚡</button>
+    </div>
+  </div>
+</div>
+
+<!-- TIME MACHINE PAGE -->
+<div id="page-time" class="page">
+  <div class="time-input-area" id="time-setup">
+    <div class="icon" style="font-size:3rem;margin-bottom:16px">⏰</div>
+    <h3>آلة السفر عبر الزمن</h3>
+    <p>إلى أي حقبة تريد السفر؟</p>
+    <input type="text" id="time-input" placeholder="مثال: مصر القديمة، عام 1920، روما الإمبراطورية..." />
+    <button class="send-btn" onclick="startTimeMachine()">🚀 ابدأ الرحلة</button>
+  </div>
+  <div class="chat-container" id="time-chat" style="display:none">
+    <div class="chat-header">
+      <div class="icon">⏰</div>
+      <div>
+        <h2>آلة السفر عبر الزمن</h2>
+        <p id="time-era-label">رحلتك التاريخية</p>
+      </div>
+      <button class="reset-btn" onclick="resetTime()">🔄 رحلة جديدة</button>
+    </div>
+    <div class="messages" id="time-messages"></div>
+    <div class="choices-container" id="time-choices" style="padding:20px;border-top:1px solid var(--border)"></div>
+  </div>
+</div>
+
+<!-- STORY PAGE -->
+<div id="page-story" class="page">
+  <div class="story-setup" id="story-setup">
+    <h3>📖 ابدأ قصتك التفاعلية</h3>
+    <textarea id="story-idea" placeholder="اكتب فكرة قصتك هنا... (مثال: قصة حب في جزيرة استوائية غامضة)"></textarea>
+    <div id="scenario-box" class="scenario-box"></div>
+    <div class="story-btns">
+      <button class="btn-secondary" onclick="expandIdea()">✨ طوّر الفكرة</button>
+      <button class="send-btn" onclick="startStory()">🚀 ابدأ مباشرة</button>
+    </div>
+  </div>
+  <div class="chat-container" id="story-chat" style="display:none">
+    <div class="chat-header">
+      <div class="icon">📖</div>
+      <div>
+        <h2>قصتك التفاعلية</h2>
+        <p>اختر مسار القصة</p>
+      </div>
+      <button class="reset-btn" onclick="resetStory()">🔄 قصة جديدة</button>
+    </div>
+    <div class="messages" id="story-messages"></div>
+    <div class="choices-container" id="story-choices" style="padding:20px;border-top:1px solid var(--border)"></div>
+  </div>
+</div>
+
+<script>
+// ── STATE ──
+let debateHistory = [];
+let timeHistory = [];
+let storyHistory = [];
+let currentPage = 'home';
+let currentAudio = null;
+
+// ── NAVIGATION ──
+function showPage(page) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('page-' + page).classList.add('active');
+  const tabs = document.querySelectorAll('.tab-btn');
+  const pageIndex = ['home', 'debate', 'time', 'story'].indexOf(page);
+  if (pageIndex >= 0) tabs[pageIndex].classList.add('active');
+  currentPage = page;
+}
+
+// ── HELPERS ──
+function scrollToBottom(id) {
+  const el = document.getElementById(id);
+  if (el) el.scrollTop = el.scrollHeight;
+}
+
+function addMsg(containerId, text, type, page) {
+  const container = document.getElementById(containerId);
+  const div = document.createElement('div');
+  div.className = 'msg ' + type;
+
+  if (type === 'ai' && page === 'story') {
+    // Add message content
+    const contentDiv = document.createElement('div');
+    contentDiv.className = 'msg-content';
+    contentDiv.textContent = text;
+    div.appendChild(contentDiv);
+
+    // Add TTS button
+    const audioBtn = document.createElement('button');
+    audioBtn.className = 'audio-btn';
+    audioBtn.innerHTML = '🔊 استمع';
+    audioBtn.onclick = () => playTTS(text, audioBtn);
+    div.appendChild(audioBtn);
+  } else {
+    div.textContent = text;
+  }
+
+  container.appendChild(div);
+  scrollToBottom(containerId);
+  return div;
+}
+
+function addTyping(containerId) {
+  const container = document.getElementById(containerId);
+  const div = document.createElement('div');
+  div.className = 'typing-indicator';
+  div.id = 'typing-' + containerId;
+  div.innerHTML = '<div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div>';
+  container.appendChild(div);
+  scrollToBottom(containerId);
+}
+
+function removeTyping(containerId) {
+  const el = document.getElementById('typing-' + containerId);
+  if (el) el.remove();
+}
+
+// ── TTS ──
+async function playTTS(text, btn) {
+  // استخراج القصة فقط (بدون الخيارات)
+  let storyText = text;
+  
+  // إزالة الخيارات (1. 2. 3.) من النص
+  storyText = storyText.replace(/ماذا تفعل\?[\s\S]*/, '').trim();
+  storyText = storyText.replace(/What do you do\?[\s\S]*/, '').trim();
+  
+  // إذا كان النص فارغاً، استخدم النص الأصلي
+  if (!storyText || storyText.length < 50) {
+    storyText = text;
+  }
+
+  // Stop current audio if playing
+  if (currentAudio) {
+    speechSynthesis.cancel();
+    currentAudio = null;
+    document.querySelectorAll('.audio-btn.playing').forEach(b => {
+      b.classList.remove('playing');
+      b.innerHTML = '🔊 استمع';
+    });
+  }
+
+  btn.classList.add('loading');
+  btn.innerHTML = '⏳ جاري التحميل...';
+  btn.disabled = true;
+
+  try {
+    // استخدام Web Speech API (HTML5 Speech Synthesis) - بدون API calls
+    const utterance = new SpeechSynthesisUtterance(storyText);
+    utterance.lang = 'ar-SA'; // اللغة العربية
+    utterance.rate = 0.85; // سرعة أبطأ
+    utterance.pitch = 1.3; // صوت أنثوي عالي
+    utterance.volume = 1;
+
+    // اختيار صوت أنثوي عربي إن أمكن
+    const voices = speechSynthesis.getVoices();
+    let selectedVoice = null;
+    
+    // البحث عن صوت أنثوي عربي
+    selectedVoice = voices.find(v => v.lang.includes('ar') && (v.name.includes('Female') || v.name.includes('female') || v.name.includes('Woman')));
+    
+    // إذا لم نجد، نبحث عن أي صوت أنثوي
+    if (!selectedVoice) {
+      selectedVoice = voices.find(v => v.name.includes('Female') || v.name.includes('female') || v.name.includes('Woman'));
+    }
+    
+    // إذا لم نجد، نبحث عن صوت عربي
+    if (!selectedVoice) {
+      selectedVoice = voices.find(v => v.lang.includes('ar'));
+    }
+    
+    // إذا لم نجد شيء، استخدم الصوت الأول
+    if (!selectedVoice && voices.length > 0) {
+      selectedVoice = voices[0];
+    }
+    
+    if (selectedVoice) {
+      utterance.voice = selectedVoice;
+    }
+
+    btn.classList.remove('loading');
+    btn.classList.add('playing');
+    btn.innerHTML = '⏸ إيقاف';
+    btn.disabled = false;
+
+    currentAudio = utterance;
+    speechSynthesis.speak(utterance);
+
+    utterance.onend = () => {
+      btn.classList.remove('playing');
+      btn.innerHTML = '🔊 استمع';
+      currentAudio = null;
+    };
+
+    utterance.onerror = () => {
+      btn.classList.remove('playing');
+      btn.innerHTML = '❌ خطأ';
+      currentAudio = null;
+      setTimeout(() => { btn.innerHTML = '🔊 استمع'; }, 2000);
+    };
+
+    // Toggle play/pause on click
+    btn.onclick = () => {
+      if (speechSynthesis.paused) {
+        speechSynthesis.resume();
+        btn.classList.add('playing');
+        btn.innerHTML = '⏸ إيقاف';
+      } else if (speechSynthesis.speaking) {
+        speechSynthesis.pause();
+        btn.classList.remove('playing');
+        btn.innerHTML = '▶ استئناف';
+      } else {
+        speechSynthesis.speak(utterance);
+        btn.classList.add('playing');
+        btn.innerHTML = '⏸ إيقاف';
+      }
+    };
+
+  } catch (err) {
+    btn.classList.remove('loading');
+    btn.innerHTML = '❌ خطأ';
+    btn.disabled = false;
+    setTimeout(() => { btn.innerHTML = '🔊 استمع'; }, 2000);
+  }
+}
+
+// ── DEBATE ──
+async function sendDebate() {
+  const input = document.getElementById('debate-input');
+  const btn = document.getElementById('debate-btn');
+  const text = input.value.trim();
+  if (!text) return;
+
+  addMsg('debate-messages', text, 'user');
+  debateHistory.push({ role: 'user', content: text });
+  input.value = '';
+  btn.disabled = true;
+  addTyping('debate-messages');
+
+  try {
+    const res = await fetch('/api/debate', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ idea: text, history: debateHistory })
+    });
+    const data = await res.json();
+    removeTyping('debate-messages');
+    addMsg('debate-messages', data.reply, 'ai');
+    debateHistory.push({ role: 'assistant', content: data.reply });
+  } catch (e) {
+    removeTyping('debate-messages');
+    addMsg('debate-messages', 'حدث خطأ. حاول مرة أخرى.', 'ai');
+  }
+  btn.disabled = false;
+}
+
+function resetDebate() {
+  debateHistory = [];
+  const container = document.getElementById('debate-messages');
+  container.innerHTML = '<div class="msg ai"><div class="msg-content">مرحباً! أنا محاور فلسفي جريء. اطرح فكرتك وسأعارضها بكل قوة! 💭</div></div>';
+}
+
+// ── TIME MACHINE ──
+async function startTimeMachine() {
+  const input = document.getElementById('time-input');
+  const era = input.value.trim();
+  if (!era) return;
+
+  document.getElementById('time-setup').style.display = 'none';
+  document.getElementById('time-chat').style.display = 'block';
+  document.getElementById('time-era-label').textContent = '📍 ' + era;
+
+  timeHistory = [];
+  addTyping('time-messages');
+
+  try {
+    const res = await fetch('/api/timemachine', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ choice: era, history: timeHistory })
+    });
+    const data = await res.json();
+    removeTyping('time-messages');
+    addMsg('time-messages', data.reply, 'ai');
+    timeHistory.push({ role: 'assistant', content: data.reply });
+    parseAndShowChoices(data.reply, 'time');
+  } catch (e) {
+    removeTyping('time-messages');
+    addMsg('time-messages', 'حدث خطأ في السفر عبر الزمن!', 'ai');
+  }
+}
+
+async function makeTimeChoice(choice) {
+  document.getElementById('time-choices').innerHTML = '';
+  addMsg('time-messages', choice, 'user');
+  timeHistory.push({ role: 'user', content: choice });
+  addTyping('time-messages');
+
+  try {
+    const res = await fetch('/api/timemachine', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ choice: choice, history: timeHistory })
+    });
+    const data = await res.json();
+    removeTyping('time-messages');
+    addMsg('time-messages', data.reply, 'ai');
+    timeHistory.push({ role: 'assistant', content: data.reply });
+    parseAndShowChoices(data.reply, 'time');
+  } catch (e) {
+    removeTyping('time-messages');
+    addMsg('time-messages', 'حدث خطأ!', 'ai');
+  }
+}
+
+function resetTime() {
+  timeHistory = [];
+  document.getElementById('time-setup').style.display = 'block';
+  document.getElementById('time-chat').style.display = 'none';
+  document.getElementById('time-messages').innerHTML = '';
+  document.getElementById('time-choices').innerHTML = '';
+  document.getElementById('time-input').value = '';
+}
+
+// ── STORY ──
+async function expandIdea() {
+  const idea = document.getElementById('story-idea').value.trim();
+  if (!idea) return;
+
+  const scenarioBox = document.getElementById('scenario-box');
+  scenarioBox.style.display = 'block';
+  scenarioBox.textContent = '✨ جاري تطوير الفكرة...';
+
+  try {
+    const res = await fetch('/api/expand-idea', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ idea: idea })
+    });
+    const data = await res.json();
+    scenarioBox.textContent = data.scenario;
+  } catch (e) {
+    scenarioBox.textContent = 'حدث خطأ في تطوير الفكرة.';
+  }
+}
+
+async function startStory() {
+  const idea = document.getElementById('story-idea').value.trim();
+  if (!idea) return;
+
+  document.getElementById('story-setup').style.display = 'none';
+  document.getElementById('story-chat').style.display = 'block';
+
+  storyHistory = [];
+  addTyping('story-messages');
+
+  try {
+    const res = await fetch('/api/story', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ choice: idea, history: storyHistory })
+    });
+    const data = await res.json();
+    removeTyping('story-messages');
+    addMsg('story-messages', data.reply, 'ai', 'story');
+    storyHistory.push({ role: 'assistant', content: data.reply });
+    parseAndShowChoices(data.reply, 'story');
+  } catch (e) {
+    removeTyping('story-messages');
+    addMsg('story-messages', 'حدث خطأ في بدء القصة!', 'ai', 'story');
+  }
+}
+
+async function makeStoryChoice(choice) {
+  document.getElementById('story-choices').innerHTML = '';
+  addMsg('story-messages', choice, 'user');
+  storyHistory.push({ role: 'user', content: choice });
+  addTyping('story-messages');
+
+  try {
+    const res = await fetch('/api/story', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ choice: choice, history: storyHistory })
+    });
+    const data = await res.json();
+    removeTyping('story-messages');
+    addMsg('story-messages', data.reply, 'ai', 'story');
+    storyHistory.push({ role: 'assistant', content: data.reply });
+    parseAndShowChoices(data.reply, 'story');
+  } catch (e) {
+    removeTyping('story-messages');
+    addMsg('story-messages', 'حدث خطأ!', 'ai', 'story');
+  }
+}
+
+function resetStory() {
+  storyHistory = [];
+  document.getElementById('story-setup').style.display = 'block';
+  document.getElementById('story-chat').style.display = 'none';
+  document.getElementById('story-messages').innerHTML = '';
+  document.getElementById('story-choices').innerHTML = '';
+  document.getElementById('story-idea').value = '';
+  document.getElementById('scenario-box').style.display = 'none';
+  if (currentAudio) { currentAudio.pause(); currentAudio = null; }
+}
+
+// ── PARSE CHOICES ──
+function parseAndShowChoices(text, page) {
+  const containerId = page + '-choices';
+  const container = document.getElementById(containerId);
+  container.innerHTML = '';
+
+  // Try to find numbered choices (1. or 1-)
+  const lines = text.split('\n');
+  const choices = [];
+
+  for (const line of lines) {
+    const match = line.match(/^[١-٩1-9][.،\-\s]+(.+)/);
+    if (match && match[1].trim().length > 5) {
+      choices.push(match[1].trim());
+    }
+  }
+
+  if (choices.length === 0) {
+    // Try alternative pattern
+    const matches = text.matchAll(/[١-٩1-9][.،\-]\s*(.{10,100})/g);
+    for (const m of matches) {
+      choices.push(m[1].trim());
+    }
+  }
+
+  if (choices.length > 0) {
+    choices.slice(0, 4).forEach((choice, i) => {
+      const btn = document.createElement('button');
+      btn.className = 'choice-btn';
+      btn.textContent = (i + 1) + '. ' + choice;
+      if (page === 'story') {
+        btn.onclick = () => makeStoryChoice(choice);
+      } else if (page === 'time') {
+        btn.onclick = () => makeTimeChoice(choice);
+      }
+      container.appendChild(btn);
+    });
+  }
+}
+</script>
+</body>
+</html>
